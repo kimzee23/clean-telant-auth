@@ -4,34 +4,49 @@ import lombok.Getter;
 import lombok.Setter;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
-
-
-import java.util.ArrayList;
+import java.time.LocalDateTime;
 import java.util.List;
-@Document(collation = "users_profile")
+
 @Getter
 @Setter
+@Document(collection = "talent_profiles")
 public class TalentProfile {
     @Id
     private String id;
+    private String userId;
 
-    private User user;
+    private String firstName;
+    private String lastName;
+    private String email;
+    private String phone;
+    private String location;
+    private String profilePicture;
+
+    private String bio;
+    private String headline;
+    private List<String> skills;
+    private String experienceLevel;
+    private String currentPosition;
+    private String company;
+
+    private String highestDegree;
+    private String institution;
+    private String fieldOfStudy;
+    private Integer graduationYear;
 
     private String transcript;
     private String statementOfPurpose;
+    private String resumeUrl;
+    private String portfolioUrl;
 
-    public int calculateCompleteness() {
-        int total = 2;
-        int filled = 0;
-        if (transcript != null && !transcript.isEmpty()) filled++;
-        if (statementOfPurpose != null && !statementOfPurpose.isEmpty()) filled++;
-        return (filled * 100)/total;
-    }
+    private List<String> preferredRoles;
+    private String workMode;
+    private String salaryExpectation;
+    private String locationPreference;
 
-    public List<String> missingFields() {
-        List<String> missing = new ArrayList<>();
-        if (transcript == null || transcript.isEmpty()) missing.add("transcript");
-        if (statementOfPurpose == null || statementOfPurpose.isEmpty()) missing.add("statementOfPurpose");
-        return missing;
-    }
+    private int completeness;
+    private List<String> missingFields;
+    private boolean profileVisible = true;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 }
