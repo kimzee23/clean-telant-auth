@@ -8,9 +8,9 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/debug")
+@RequestMapping("/api/user")
 @RequiredArgsConstructor
-public class DebugController {
+public class findAllUsers {
 
     private final UserRepository userRepository;
 

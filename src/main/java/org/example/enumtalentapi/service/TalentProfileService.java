@@ -2,6 +2,7 @@ package org.example.enumtalentapi.service;
 
 import lombok.RequiredArgsConstructor;
 import org.example.enumtalentapi.dto.TalentProfileRequest;
+import org.example.enumtalentapi.dto.TalentProfileResponse;
 import org.example.enumtalentapi.entity.TalentProfile;
 import org.example.enumtalentapi.entity.User;
 import org.example.enumtalentapi.exception.CustomException;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -45,7 +47,6 @@ public class TalentProfileService {
             throw new CustomException("Bio too long, please shorten it thanks.");
         }
 
-
         updateProfileFields(profile, request);
 
         calculateCompleteness(profile);
@@ -68,7 +69,6 @@ public class TalentProfileService {
         profile.setExperienceLevel(request.getExperienceLevel());
         profile.setCurrentPosition(request.getCurrentPosition());
         profile.setCompany(request.getCompany());
-
 
         profile.setHighestDegree(request.getHighestDegree());
         profile.setInstitution(request.getInstitution());
@@ -128,5 +128,65 @@ public class TalentProfileService {
 
     private boolean isNotEmpty(String field) {
         return field != null && !field.trim().isEmpty();
+    }
+
+    public TalentProfileResponse getMyProfile(String userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException("USER_NOT_FOUND"));
+
+        // Always return user email, even if profile doesn't exist
+        TalentProfileResponse response = new TalentProfileResponse();
+        response.setEmail(user.getEmail());
+        response.setVerified(user.isVerified());
+
+        // Try to find profile
+        Optional<TalentProfile> profileOpt = profileRepository.findByUserId(userId);
+
+        if (profileOpt.isPresent()) {
+            TalentProfile profile = profileOpt.get();
+            mapProfileToResponse(profile, response);
+        } else {
+            response.setCompleteness(0);
+            response.setMissingFields(List.of("firstName", "lastName", "bio", "headline", "skills",
+                    "experienceLevel", "location", "transcript", "statementOfPurpose"));
+            response.setMessage("Profile not started. Complete your profile to get started!");
+        }
+
+        return response;
+    }
+
+    private void mapProfileToResponse(TalentProfile profile, TalentProfileResponse response) {
+        response.setFirstName(profile.getFirstName());
+        response.setLastName(profile.getLastName());
+        response.setPhone(profile.getPhone());
+        response.setLocation(profile.getLocation());
+        response.setProfilePicture(profile.getProfilePicture());
+
+        response.setBio(profile.getBio());
+        response.setHeadline(profile.getHeadline());
+        response.setSkills(profile.getSkills());
+        response.setExperienceLevel(profile.getExperienceLevel());
+        response.setCurrentPosition(profile.getCurrentPosition());
+        response.setCompany(profile.getCompany());
+
+        response.setHighestDegree(profile.getHighestDegree());
+        response.setInstitution(profile.getInstitution());
+        response.setFieldOfStudy(profile.getFieldOfStudy());
+        response.setGraduationYear(profile.getGraduationYear());
+
+        response.setTranscript(profile.getTranscript());
+        response.setStatementOfPurpose(profile.getStatementOfPurpose());
+        response.setResumeUrl(profile.getResumeUrl());
+        response.setPortfolioUrl(profile.getPortfolioUrl());
+
+        response.setPreferredRoles(profile.getPreferredRoles());
+        response.setWorkMode(profile.getWorkMode());
+        response.setSalaryExpectation(profile.getSalaryExpectation());
+        response.setLocationPreference(profile.getLocationPreference());
+
+        response.setCompleteness(profile.getCompleteness());
+        response.setMissingFields(profile.getMissingFields());
+        response.setProfileVisible(profile.isProfileVisible());
+        response.setMessage("Profile loaded successfully");
     }
 }
