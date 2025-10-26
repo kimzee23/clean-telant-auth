@@ -26,8 +26,6 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public String signup(SignupRequest request) {
         Optional<User> existingUser = userRepo.findByEmail(request.getEmail());
-
-        // Check if email already exists
         if (existingUser.isPresent()) {
             User user = existingUser.get();
             if (user.isVerified()) {
@@ -70,9 +68,7 @@ public class AuthServiceImpl implements AuthService {
         boolean matches = encoder.matches(request.getPassword(), user.getPassword());
         if (!matches)
             throw new CustomException("INVALID_CREDENTIALS");
-        VerificationToken newToken = createVerificationToken(user);
-        return "LOGIN_SUCCESS " +
-                " token=" + newToken.getToken();
+        return "LOGIN_SUCCESS " +  "userId=" + user.getId();
     }
 
     @Override

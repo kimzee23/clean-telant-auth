@@ -36,13 +36,13 @@ public class TalentProfileService {
                 });
 
         if (request.getTranscript() != null && request.getTranscript().length() > 1000) {
-            throw new CustomException("Transcript too long, please shorten it.");
+            throw new CustomException("Transcript too long, please shorten it thanks.");
         }
         if (request.getStatementOfPurpose() != null && request.getStatementOfPurpose().length() > 2000) {
-            throw new CustomException("Statement of Purpose too long, please shorten it.");
+            throw new CustomException("Statement of Purpose too long, please shorten it thanks.");
         }
         if (request.getBio() != null && request.getBio().length() > 500) {
-            throw new CustomException("Bio too long, please shorten it.");
+            throw new CustomException("Bio too long, please shorten it thanks.");
         }
 
 
